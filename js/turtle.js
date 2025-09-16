@@ -706,24 +706,39 @@ Turtle.TurtleView = class {
             return;
         }
 
-        const image = new Image();
+        const isGif = myImage.startsWith("data:image/gif");
 
-        image.onload = () => {
-            const bitmap = new createjs.Bitmap(image);
-            this.imageContainer.addChild(bitmap);
-            this._media.push(bitmap);
-            bitmap.scaleX = Number(size) / image.width;
-            bitmap.scaleY = bitmap.scaleX;
-            bitmap.scale = bitmap.scaleX;
-            bitmap.x = this.container.x;
-            bitmap.y = this.container.y;
-            bitmap.regX = image.width / 2;
-            bitmap.regY = image.height / 2;
-            bitmap.rotation = this.orientation;
-            this.activity.refreshCanvas();
-        };
+        if (isGif) {
+            const img = document.createElement("img");
+            img.src = myImage;
+            img.style.position = "absolute";
+            img.style.left = this.container.x + "px";
+            img.style.top = this.container.y + "px";
+            img.style.width = size + "px";
+            img.style.height = "auto";
+            img.style.transform = `rotate(${this.orientation}deg) translate(-50%, -50%)`;
+            img.style.pointerEvents = "none";
 
-        image.src = myImage;
+            document.getElementById("overlayCanvas").parentNode.appendChild(img);
+            this._media.push(img);
+        } else {
+            const image = new Image();
+            image.onload = () => {
+                const bitmap = new createjs.Bitmap(image);
+                this.imageContainer.addChild(bitmap);
+                this._media.push(bitmap);
+                bitmap.scaleX = Number(size) / image.width;
+                bitmap.scaleY = bitmap.scaleX;
+                bitmap.scale = bitmap.scaleX;
+                bitmap.x = this.container.x;
+                bitmap.y = this.container.y;
+                bitmap.regX = image.width / 2;
+                bitmap.regY = image.height / 2;
+                bitmap.rotation = this.orientation;
+                this.activity.refreshCanvas();
+            };
+            image.src = myImage;
+        }
     }
 
     /**
